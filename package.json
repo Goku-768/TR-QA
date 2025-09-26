@@ -1,0 +1,29 @@
+{
+  "name": "tr-automation",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "hto": "npx cucumber-js --config cucumber.js --tags \"@Sixth\"",
+    "debug": "npx playwright test -- debug",
+    "post-test": "npx ts-node ./Helper/report.ts",
+    "test": "npm run hto && npm run post-test",
+    "test:single": "npx cucumber-js --config cucumber.js --tags \"@First\" --parallel 1",
+    "parallel-two": "npx cucumber-js --config cucumber.js --tags \"@First or @Second\" --parallel 2"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.12",
+    "allure-playwright": "^3.2.1",
+    "multiple-cucumber-html-reporter": "^3.9.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^11.2.0",
+    "soft-assert": "^0.2.7"
+  }
+}
