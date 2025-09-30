@@ -38,7 +38,7 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                sh 'npm ci'
+                bat 'npm ci'
             }
         }
 
@@ -49,9 +49,9 @@ pipeline {
                     def parallel = params.PARALLELISM as int
                     // Choose command based on parallelism
                     if (parallel > 1) {
-                        sh "npx cucumber-js --config cucumber.js --tags \"${tags}\" --parallel ${parallel}"
+                        bat "npx cucumber-js --config cucumber.js --tags \"${tags}\" --parallel ${parallel}"
                     } else {
-                        sh "npx cucumber-js --config cucumber.js --tags \"${tags}\""
+                        bat "npx cucumber-js --config cucumber.js --tags \"${tags}\""
                     }
                 }
             }
@@ -59,7 +59,7 @@ pipeline {
 
         stage('Post-Test Actions') {
             steps {
-                sh "npm run post-test"
+                bat "npm run post-test"
             }
         }
     }
