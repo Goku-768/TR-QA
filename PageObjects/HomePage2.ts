@@ -92,8 +92,93 @@ export class HomePage2 extends BasePage {
     // Tables within expanded rows
     public readonly expandedDetailTable : Locator
     = this.TzarFrame.locator('div.k-detail-cell table')
+
+    public readonly firstElement : Locator
+    = this.TzarFrame.locator("[webcontrolid='RecordGrid'] tbody tr:nth-child(1) td:nth-child(3)");
+
+    public readonly transactionMessage : Locator
+    = this.page.locator("div#WebControl0_GRID tbody tr:nth-child(1) td");
+
+    public readonly editableFieldsLabel : Locator
+    = this.page.locator("#editfields span.editlabel");
+
+    public readonly redTagFields : Locator
+    = this.page.locator("[webcontrolid='FLDGRD'] tr[style='background: rgb(190, 114, 123); color: rgb(255, 255, 255);'] td:nth-child(2)")
     
-    // Table cell helper methods
+    public readonly noteBoxFrame : FrameLocator
+    = this.page.frameLocator('iframe[title="Editable area. Press F10 for toolbar."]')
+
+    public readonly noteBox : Locator
+    = this.noteBoxFrame.locator("body[contenteditable='true']")
+
+    public readonly boldButton : Locator
+    = this.page.locator("button[title='Bold']")
+
+    public readonly italicButton : Locator
+    = this.page.locator("button[title='Italic']")
+
+    public readonly underLineButton : Locator
+    = this.page.locator("button[title='Underline']")
+
+    public readonly strikeThroughButton : Locator
+    = this.page.locator("button[title='Strikethrough']")
+
+    public readonly alignLeft : Locator
+    = this.page.locator("button[title='Align text left']")
+
+    public readonly alignRight : Locator
+    = this.page.locator("button[title='Align text right']")
+
+    public readonly alignCenter : Locator
+    = this.page.locator("button[title='Center text']")
+
+    public readonly alignJustify : Locator
+    = this.page.locator("button[title='Justify']")
+
+    public readonly undoButton : Locator
+    = this.page.locator("button[title='Undo']")
+
+    public readonly redoButton : Locator
+    = this.page.locator("button[title='Redo']")
+
+    public readonly formatDropdownBtn : Locator
+    = this.page.locator("[title='Format'] span[role='button']")
+
+    public readonly fontFamilyDropdownBtn : Locator
+    = this.page.locator("[title='Select font family'] button[role='button']")
+
+    public readonly fontSizeDropdownBtn : Locator
+    = this.page.locator("[title='Select font size'] button[role='button']")
+
+    public readonly fourthOption : Locator
+    = this.page.locator("li[data-offset-index='4']")
+
+    public readonly USEList : Locator
+    = this.TzarFrame.locator('#wblistrec tbody tr td:nth-child(3)')
+
+    public readonly escalateButton : Locator
+    = this.page.locator("[webcontrolid='ESCBUT']")
+
+     public readonly deselectButton : Locator
+    = this.page.locator("[webcontrolid='DESELBUT']")
+
+     public readonly resubmitButton : Locator
+    = this.page.locator("[webcontrolid='RESUBBUT']")
+
+     public readonly denyButton : Locator
+     = this.page.locator("[webcontrolid='DENYBUT']")
+
+    public readonly confirmButton : Locator
+     = this.page.locator("[webcontrolid='CONFBUT']")
+
+    public readonly previousNotes : Locator
+     = this.page.locator("[webcontrolid='PREVNOTE'] tbody tr td:nth-child(3)")
+
+    public readonly errorDescriptions : Locator 
+    = this.page.locator("[webcontrolid='RecordGrid'] tbody tr td:nth-child(7)")
+
+    
+
     getTableCells(row: Locator): Locator {
       return row.locator('td');
     }
@@ -134,6 +219,10 @@ export class HomePage2 extends BasePage {
     
   async waitForFrame(): Promise<void> {
     await this.page.waitForSelector('iframe[name="TzarFrame"]');
+  }
+
+  async waitForFrame2():Promise<void> {
+    await this.page.waitForSelector('iframe[title="Editable area. Press F10 for toolbar."]')
   }
   
   // Get table headers with attribute

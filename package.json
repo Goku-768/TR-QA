@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "hto": "npx cucumber-js --config cucumber.js --tags \"@Sixth\"",
+    "hto": "npx cucumber-js --config cucumber.js --tags \"@avc\"",
     "debug": "npx playwright test -- debug",
     "post-test": "npx ts-node ./Helper/report.ts",
     "test": "npm run hto && npm run post-test",
     "test:single": "npx cucumber-js --config cucumber.js --tags \"@First\" --parallel 1",
-    "parallel-two": "npx cucumber-js --config cucumber.js --tags \"@First or @Second\" --parallel 2"
+    "parallel-two": "npx cucumber-js --config cucumber.js --tags \"@First or @Second\" --parallel 2",
+    "dry-run": "npx cucumber-js --dry-run"
   },
   "keywords": [],
   "author": "",

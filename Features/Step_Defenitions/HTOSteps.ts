@@ -5,10 +5,9 @@ import { getLoginPage, getHomePage } from '../../PageObjects/POManager';
 import { softExpect, assertAll } from '../../softExpectHelper';
 import { World } from '@cucumber/cucumber';
 import { homePage2,page } from '../../PageObjects/GlobalPages';
+import { HomePage2 } from '../../PageObjects/HomePage2';
 import { LoginPage } from '../../PageObjects/LoginPage';
-//import { page } from '../../Reference/Globalpages';
-import { get } from 'http';
-import { title } from 'process';
+
 
 const dataSet: { clientID: string; userName: string; password: string; regime: string } =
   require('../../utils/testData.json');
@@ -166,11 +165,7 @@ When('HomePage Section Buttons are as expected', { timeout: 30 * 1000 }, async f
 
 Then('Each section is displayed when clicked', async function () {
   
-  
-  // Ensure frame is loaded
-  
-  
-  // Click alerts button and check for refresh button
+
   await homePage2.alertsButton.click();
   //expect(homePage.refreshButton).toBeVisible();
   await softExpect(() => expect(homePage2.refreshButton).toBeVisible(), this.errors, this.page, 'Alerts button did not switch the page to alerts page', this);
@@ -303,106 +298,221 @@ Then('Dropdown view after click should be as expected', async function () {
 
 })
 
-Then('Workbaskets contain error records and Alert Page have all the expected headers', { timeout: 30 * 1000 }, async function () {
 
-   
-     const CSEVWDataTextList: string[] = await homePage2.CSVEWDataList.allTextContents();
+  When('Workbaskets contain error records', async function () {
+
+
+    const CSEVWDataTextList: string[] = await homePage2.CSVEWDataList.allTextContents();
     
     let foundNonBlank : boolean = false;
-    let missingCounter = 0; // Declare and initialize missingCounter
+    let missingCounter = 0;
+    let CSEVWCounter = 0;
+    let NCARWCounter = 0; // Declare and initialize missingCounter
 
-   for (let i = 0; i < CSEVWDataTextList.length; i++) {
+    for (let i = 0; i < CSEVWDataTextList.length; i++) {
     if (CSEVWDataTextList[i] !== '-') {
-    await homePage2.CSVEWDataList.nth(i).click();
     foundNonBlank= true;
+    CSEVWCounter ++;
+    }}
+    this.CSEVWCounter = CSEVWCounter;
+
+    if (!foundNonBlank) {
+
+    const NCARWDataTextList : string[] = await homePage2.NCARWDataList.allTextContents();
     
-    // Wait for the RecordGrid to appear
-    await homePage2.waitForRecordGrid();
-    
-    // Get available headers
-    const { headerTexts: finalHeaderList, headerCount: finalHeaderCount } = await homePage2.getAvailableHeaders();
-    console.log("Final header list:", finalHeaderList);
-    console.log("Final header count:", finalHeaderCount);
-    
-    // Get data-title attributes from headers
-    const titleHeaderList = await homePage2.getHeaderAttributes("data-title");
-    console.log("Header data-title attributes:", titleHeaderList);
-
-    const expectedHeaderList: string[] = ['Transaction Reference Number',
-  'Underlying Index Name',
-  'Buyer ID',
-  'Seller ID',
-  'Error Description',
-  'Trade Date Time',
-  'Reported Date Time',
-  'Date Time Entered',
-  'Filename']
-
-  console.log("LEngth of the list is: " + titleHeaderList.length);
-
-
-
-for(let i=2; i<titleHeaderList.length; i++) {
-  if (!expectedHeaderList.includes(titleHeaderList[i])) {
-    // let missingCounter =0; // Remove this line
-    missingCounter++; // Increment the outer missingCounter
-  }
-}
-   
-    break;
-  }
-}
-
-// Only proceed if we haven't found a non-blank value yet
-if (!foundNonBlank) {
-
-const NCARWDataTextList : string[] = await homePage2.NCARWDataList.allTextContents();
-console.log(NCARWDataTextList);
-
-  for (let i = 0; i < NCARWDataTextList.length; i++) {
+    for (let i = 0; i < NCARWDataTextList.length; i++) {
     if (NCARWDataTextList[i] !== '-') {
-      await homePage2.NCARWDataList.nth(i).click();
-      await homePage2.waitForRecordGrid();
-
-    
-    // Get available headers
-    const headerTexts = await this.headerList.allTextContents();
-    const headerCount = await this.headerList.count();
-    
-    // Get data-title attributes from headers
-      const titleHeaderList = await homePage2.getHeaderAttributes("data-title");
-      console.log("Header data-title attributes:", titleHeaderList);
-       const expectedHeaderList: string[] = ['Transaction Reference Number',
-  'Underlying Index Name',
-  'Buyer ID',
-  'Seller ID',
-  'Error Description',
-  'Trade Date Time',
-  'Reported Date Time',
-  'Date Time Entered',
-  'Filename']
-
-
-
-for(let i=2; i<titleHeaderList.length; i++) {
-  if (!expectedHeaderList.includes(titleHeaderList[i])) {
-    // let missingCounter =0; // Remove this line
-    missingCounter++; // Increment the outer missingCounter
-    
+        NCARWCounter++
+    }}
   }
-}
-   
-    break;
-
-      
-    }
-  }
-}
- await softExpect(() => expect(missingCounter).toBe(0), this.errors, this.page, 'Dropdown table is not displayed', this);
- assertAll(this.errors)
 
 });
 
+Then('Alert Page have all the expected headers', async function () {
+        
+     const CSEVWDataTextList: string[] = await homePage2.CSVEWDataList.allTextContents();
+     const CSEVWCounter = this.CSEVWCounter;
+     const NCARWCounter = this.NCARWCounter;
+     let missingCounter = 0;
+     if(CSEVWCounter>0){
+        for (let i = 0; i < CSEVWDataTextList.length; i++) {
+            if (CSEVWDataTextList[i] !== '-') {
+              await homePage2.CSVEWDataList.nth(i).click();
+              await homePage2.waitForRecordGrid();
+              const { headerTexts: finalHeaderList, headerCount: finalHeaderCount } = await homePage2.getAvailableHeaders();
+              console.log("Final header list:", finalHeaderList);
+              console.log("Final header count:", finalHeaderCount);
+    
+              const titleHeaderList = await homePage2.getHeaderAttributes("data-title");
+              console.log("Header data-title attributes:", titleHeaderList);
+
+                  const expectedHeaderList: string[] = ['Transaction Reference Number',
+                  'Underlying Index Name',
+                  'Buyer ID',
+                  'Seller ID',
+                  'Error Description',
+                  'Trade Date Time',
+                  'Reported Date Time',
+                  'Date Time Entered',
+                  'Filename']
+
+                  console.log("Length of the list is: " + titleHeaderList.length);
+                  
+                  for(let i=2; i<titleHeaderList.length; i++) {
+                      if (!expectedHeaderList.includes(titleHeaderList[i])) {
+                        // let missingCounter =0; // Remove this line
+                        missingCounter++; // Increment the outer missingCounter
+                      }}}
+                      break;
+                    }}
+       
+        else if(NCARWCounter>0){    
+            const NCARWDataTextList: string[] = await homePage2.NCARWDataList.allTextContents();
+            for (let i = 0; i < NCARWDataTextList.length; i++) {
+              if (NCARWDataTextList[i] !== '-') {
+                await homePage2.NCARWDataList.nth(i).click();
+                await homePage2.waitForRecordGrid();
+                const headerTexts = await this.headerList.allTextContents();
+                const headerCount = await this.headerList.count();
+
+                const titleHeaderList = await homePage2.getHeaderAttributes("data-title");
+                console.log("Header data-title attributes:", titleHeaderList);
+                const expectedHeaderList: string[] = ['Transaction Reference Number',
+                        'Underlying Index Name',
+                        'Buyer ID',
+                        'Seller ID',
+                        'Error Description',
+                        'Trade Date Time',
+                        'Reported Date Time',
+                        'Date Time Entered',
+                        'Filename']
+
+
+
+                for(let i=2; i<titleHeaderList.length; i++) {
+                  if (!expectedHeaderList.includes(titleHeaderList[i])) {
+
+                    missingCounter++; 
+                    
+                  }
+                }}
+                break;
+            }}
+            
+              await softExpect(() => expect(missingCounter).toBe(0), this.errors, this.page, 'Dropdown table is not displayed', this);
+              assertAll(this.errors)
+
+});
+
+Then('Error record UI is working correctly', async function () {
+         const CSEVWDataTextList: string[] = await homePage2.CSVEWDataList.allTextContents();
+         const CSEVWCounter = this.CSEVWCounter;
+         const NCARWCounter = this.NCARWCounter;
+         if(CSEVWCounter>0){
+            for (let i = 0; i < CSEVWDataTextList.length; i++) {
+                  if (CSEVWDataTextList[i] !== '-') {
+                    await homePage2.CSVEWDataList.nth(i).click();
+                    await homePage2.waitForRecordGrid();
+                    const browserContext = this.page.context();
+                    const [newPage] = await Promise.all([
+                    browserContext.waitForEvent('page'),
+                    homePage2.firstElement.click()
+                    ]);
+
+                    // Wait for the new page to load
+                    await newPage.waitForLoadState('domcontentloaded')
+                    
+                    const newHomePage2 = new HomePage2(newPage);
+                    
+                    // Wait for the transaction message element to be visible
+                    try {
+                      // Debug information
+                        const actualText = await newHomePage2.transactionMessage.innerText();
+                        console.log("Transaction message text:", actualText);
+                        
+                        await softExpect(() => expect(actualText).toBe("New Trade:Buyer ID Code Mandatory and Not Present"), 
+                            this.errors, newPage, 'Transaction message text does not match expected', this);
+                    } catch (error) {
+                        console.log("Error waiting for transaction message:", error);
+                    }
+                  let a : string = '-'
+                  
+                  await newPage.waitForTimeout(3000);
+                  
+                  console.log(await newHomePage2.editableFieldsLabel.count());
+
+                  let editableFieldsLabels : string[] = await newHomePage2.editableFieldsLabel.allTextContents();
+
+                  console.log(a.repeat(15));
+                  
+                  let redTagFieldsLabels : string[]  = await newHomePage2.redTagFields.allTextContents();
+
+                  console.log(a.repeat(15)); 
+
+                  await softExpect (() => expect(redTagFieldsLabels).toEqual(editableFieldsLabels),this.errors,newPage,"Editable fields are shown in red",this);
+
+                  await newHomePage2.waitForFrame2();
+
+                  await newHomePage2.noteBox.pressSequentially("ABC");
+
+                  let noteTextAfterTextEnter : string = await newHomePage2.noteBox.innerText();
+
+                  await newHomePage2.undoButton.click();
+
+                  let noteTextAfterUndo : string = await newHomePage2.noteBox.innerText()
+
+                  await softExpect(() => expect(noteTextAfterUndo).toBe('\uFEFF'),this.errors,newPage,"Undo button doesn't work",this)
+
+                  await newHomePage2.redoButton.click();
+
+                  let noteTextAfterRedo : string =  await newHomePage2.noteBox.innerText();
+
+                  await console.log(noteTextAfterRedo);
+
+                  await softExpect(() => expect(noteTextAfterRedo).toBe(noteTextAfterTextEnter),this.errors,newPage,"Redo button doesn't work",this)
+                  
+                  await newHomePage2.boldButton.click();
+                  await newHomePage2.italicButton.click();
+                  await newHomePage2.underLineButton.click();
+                  await newHomePage2.strikeThroughButton.click();
+
+                  
+
+                  const noteBoxHtml = await newHomePage2.noteBox.innerHTML();
+
+                  await softExpect(() => expect(noteBoxHtml).toContain('<strong>'),this.errors,newPage,"Bold button doesn't work",this)
+                  
+                  await softExpect(() => expect(noteBoxHtml).toContain('<em>'),this.errors,newPage,"Italic button doesn't work",this)
+                  
+                  await softExpect(() =>  expect(noteBoxHtml).toContain('<span style="text-decoration: underline;">'),this.errors,newPage,"Underline button doesn't work",this)
+                  
+                  await softExpect(() =>  expect(noteBoxHtml).toContain('<del>'),this.errors,newPage,"Strike Through button doesn't work",this)
+
+                  await newHomePage2.alignLeft.click();
+                  const noteBoxHtml2 = await newHomePage2.noteBox.innerHTML();
+                  await softExpect(() =>  expect(noteBoxHtml2).toContain('<p style="text-align: left;">'),this.errors,newPage,"Align Left button doesn't work",this)
+                  
+                  await newHomePage2.alignCenter.click();
+                  const noteBoxHtml3 = await newHomePage2.noteBox.innerHTML();
+                  await softExpect(() =>  expect(noteBoxHtml3).toContain('<p style="text-align: center;">'),this.errors,newPage,"Align Center button doesn't work",this)
+                  
+                  await newHomePage2.alignRight.click();  
+                  const noteBoxHtml4 = await newHomePage2.noteBox.innerHTML();
+                  await softExpect(() =>  expect(noteBoxHtml4).toContain('<p style="text-align: right;">'),this.errors,newPage,"Align Right button doesn't work",this)
+
+                  await newHomePage2.alignJustify.click();
+                  const noteBoxHtml5 = await newHomePage2.noteBox.innerHTML();
+                  await softExpect(() =>  expect(noteBoxHtml5).toContain('<p style="text-align: justify;">'),this.errors,newPage,"Justify button doesn't work",this)
+
+                   
+                    
+                    assertAll(this.errors);
+                    
+                    
+                    
+                  }}
+          
+         }});
 
 
 

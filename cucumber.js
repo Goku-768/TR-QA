@@ -4,7 +4,7 @@ module.exports = {
     paths: ["Features/*.feature"],
     requireModule : ["ts-node/register"],
     require:[
-      "Features/Step_Defenitions/HTOSteps.ts",
+      "Features/Step_Defenitions/*.ts",
       "Features/support/hooks.ts"
     ],
     format: [

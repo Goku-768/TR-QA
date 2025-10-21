@@ -1,9 +1,0 @@
-
-=== Soft Assertion Failures (1) ===
-
-1. The message is incorrect
-expect(received).toBe(expected) // Object.is equality
-
-Expected: "Logon details incorrect"
-Received: {Symbol(async_id_symbol): 1087, Symbol(trigger_async_id_symbol): 0, Symbol(kResourceStore): undefined}
-Screenshot captured at: C:\Users\GokulParakkottu\TR Automation\screenshot-1746711549374.png
