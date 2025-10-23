@@ -53,12 +53,12 @@ pipeline {
             }
             steps {
                 bat '''
-                gh pr list --base main --head "%BRANCH_NAME%" --state open --json number | findstr /C:"number"
+                 gh pr list --base main --head "goku" --state open --json number | findstr /C:"number"
                 if errorlevel 1 (
                     echo No existing PR found. Creating a new one...
-                    gh pr create --base main --head "%BRANCH_NAME%" --title "Automated PR: Merge %BRANCH_NAME% into main" --body "This PR was created automatically by Jenkins after successful tests."
+                    gh pr create --base main --head "goku" --title "Automated PR: Merge goku into main" --body "This PR was created automatically by Jenkins after successful tests."
                 ) else (
-                    echo PR already exists for %BRANCH_NAME% -> main.
+                    echo PR already exists for goku -> main.
                 )
                 '''
             }
