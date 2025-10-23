@@ -6,7 +6,8 @@
 pipeline {
     agent any
     environment {
-        GH_TOKEN = credentials('github-token') // Jenkins secret text credential
+        GH_TOKEN = credentials('github-token') 
+        BRANCH_NAME = "${env.GIT_BRANCH ?: 'unknown'}"
     }
     stages {
         stage('Checkout') {
