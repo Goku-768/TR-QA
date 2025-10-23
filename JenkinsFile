@@ -22,7 +22,7 @@ pipeline {
         stage('Run Playwright Tests') {
             steps {
                 bat 'npx playwright install --with-deps'
-                bat 'npx playwright test'
+                bat "npx cucumber-js --config cucumber.js --tags \"@Fourth\""
             }
         }
         stage('Post-Test Actions') {
