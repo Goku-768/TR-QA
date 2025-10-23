@@ -10,6 +10,14 @@ pipeline {
         BRANCH_NAME = "${env.GIT_BRANCH ?: 'unknown'}"
     }
     stages {
+
+        stage('Debug Git Checkout') {
+        steps {
+        bat 'dir /a'                   // Lists files, check for .git folder
+        bat 'git status'               // Shows branch and status
+        bat 'git remote -v'            // Shows remotes (should point to your GitHub repo)
+        }
+        }
         stage('Checkout') {
             steps {
                 checkout scm
