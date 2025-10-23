@@ -19,9 +19,15 @@ pipeline {
         }
         }
         stage('Checkout') {
+              stage('Checkout') {
             steps {
-                checkout scm
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'goku']], // <--- Your branch name here
+                    userRemoteConfigs: [[url: 'https://github.com/eflow-quality-assurance/TR-QA-TEST.git']]
+                ])
             }
+        }
         }
         stage('Install Dependencies') {
             steps {
