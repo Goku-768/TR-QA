@@ -46,15 +46,17 @@ pipeline {
                 }
             }
             steps {
-                bat '''
-                 gh pr list --base main --head "goku" --state open --json number | findstr /C:"number"
-                if errorlevel 1 (
-                    echo No existing PR found. Creating a new one...
-                    gh pr create --base main --head "goku" --title "Automated PR: Merge goku into main" --body "This PR was created automatically by Jenkins after successful tests."
-                ) else (
-                    echo PR already exists for goku -> main.
-                )
-                '''
+               bat '''
+        gh auth status
+        gh repo view --repo eflow-quality-assurance/TR-QA-TEST
+        gh pr list --repo eflow-quality-assurance/TR-QA-TEST --base main --head "goku" --state open --json number | findstr /C:"number"
+        if errorlevel 1 (
+            echo No existing PR found. Creating a new one...
+            gh pr create --repo eflow-quality-assurance/TR-QA-TEST --base main --head "goku" --title "Automated PR: Merge goku into main" --body "This PR was created automatically by Jenkins after successful tests."
+        ) else (
+            echo PR already exists for goku -> main.
+        )
+        '''
             }
         }
     }
