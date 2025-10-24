@@ -13,6 +13,7 @@ pipeline {
                 git checkout -B goku origin/goku
                 '''
             }
+           }
      
         stage('Debug Git Checkout') {
             steps {
