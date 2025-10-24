@@ -6,11 +6,13 @@ pipeline {
     }
     stages {
     
-        stage('Attach HEAD to branch') {
+           stage('Attach HEAD to branch goku') {
             steps {
-                bat 'git checkout -B goku origin/goku'
+                bat '''
+                git fetch origin goku
+                git checkout -B goku origin/goku
+                '''
             }
-        }
      
         stage('Debug Git Checkout') {
             steps {
