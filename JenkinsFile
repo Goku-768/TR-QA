@@ -1,66 +1,71 @@
 pipeline {
     agent any
-
-    parameters {
-        string(name: 'USER_NAME', defaultValue: 'mmm', description: 'Username for test')
-        string(name: 'CLIENT_ID', defaultValue: 'TIWEALTHINT', description: 'Client ID')
-        password(name: 'PASSWORD', defaultValue: '', description: 'Password')
-        string(name: 'REGIME', defaultValue: 'MIFIR', description: 'Regime')
-        choice(name: 'TEST_SUITE', choices: [
-            '@First',
-            '@Second',
-            '@Sixth',
-            '@First or @Second'
-        ], description: 'Which test tag to run?')
-        choice(name: 'PARALLELISM', choices: ['1', '2'], description: 'Number of parallel runners')
-    }
-
     environment {
-        TEST_DATA_FILE = 'testData.json'
+        GH_TOKEN = credentials('github-token') 
+        BRANCH_NAME = "${env.GIT_BRANCH ?: 'unknown'}"
     }
-
     stages {
-        stage('Prepare Test Data') {
+    
+           stage('Attach HEAD to branch goku') {
             steps {
-                script {
-                    // Write user-supplied parameters to JSON file
-                    def testData = [
-                        userName: params.USER_NAME,
-                        clientID: params.CLIENT_ID,
-                        password: params.PASSWORD,
-                        regime: params.REGIME
-                    ]
-                    writeFile file: env.TEST_DATA_FILE, text: groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(testData))
-                    echo "Test data written to ${env.TEST_DATA_FILE}"
-                }
+                bat '''
+                git fetch origin goku
+                git checkout -B goku origin/goku
+                '''
+            }
+           }
+     
+        stage('Debug Git Checkout') {
+            steps {
+                bat 'dir /a'
+                bat 'git status'
+                bat 'git remote -v'
             }
         }
-
         stage('Install Dependencies') {
             steps {
                 bat 'npm ci'
             }
         }
-
-        stage('Run Selected Tests') {
+        stage('Run Playwright Tests') {
             steps {
-                script {
-                    def tags = params.TEST_SUITE
-                    def parallel = params.PARALLELISM as int
-                    // Choose command based on parallelism
-                    if (parallel > 1) {
-                        bat "npx cucumber-js --config cucumber.js --tags \"${tags}\" --parallel ${parallel}"
-                    } else {
-                        bat "npx cucumber-js --config cucumber.js --tags \"${tags}\""
-                    }
-                }
+                bat 'npx playwright install --with-deps'
+                bat "npx cucumber-js --config cucumber.js --tags \"@Fourth\""
             }
         }
-
         stage('Post-Test Actions') {
             steps {
                 bat "npm run post-test"
             }
+        }  
+        stage('Create Pull Request') {
+            when {
+                allOf {
+                    not { branch 'main' }
+                    expression { env.BRANCH_NAME != null }
+                }
+            }
+            steps {
+               bat '''
+        gh auth status
+        gh repo view --repo eflow-quality-assurance/TR-QA-TEST
+        gh pr list --repo eflow-quality-assurance/TR-QA-TEST --base main --head "goku" --state open --json number | findstr /C:"number"
+        if errorlevel 1 (
+            echo No existing PR found. Creating a new one...
+            gh pr create --repo eflow-quality-assurance/TR-QA-TEST --base main --head "goku" --title "Automated PR: Merge goku into main" --body "This PR was created automatically by Jenkins after successful tests."
+        ) else (
+            echo PR already exists for goku -> main.
+        )
+        '''
+            }
+        }
+    }
+    post {
+        success {
+            echo "✅ All tests passed!"
+        }
+        failure {
+            echo "❌ Tests failed!"
         }
     }
 }
