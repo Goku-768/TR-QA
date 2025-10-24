@@ -5,13 +5,10 @@ pipeline {
         BRANCH_NAME = "${env.GIT_BRANCH ?: 'unknown'}"
     }
     stages {
-        stage('Checkout') {
+     stages {
+        stage('Attach HEAD to branch') {
             steps {
-                checkout([
-                    $class: 'GitSCM',
-                    branches: [[name: 'goku']], // <--- Your branch name here
-                    userRemoteConfigs: [[url: 'https://github.com/eflow-quality-assurance/TR-QA-TEST.git']]
-                ])
+                bat 'git checkout -B goku origin/goku'
             }
         }
         stage('Debug Git Checkout') {
