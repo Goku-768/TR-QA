@@ -5,12 +5,13 @@ pipeline {
         BRANCH_NAME = "${env.GIT_BRANCH ?: 'unknown'}"
     }
     stages {
-     stages {
+    stages {
         stage('Attach HEAD to branch') {
             steps {
                 bat 'git checkout -B goku origin/goku'
             }
         }
+     }
         stage('Debug Git Checkout') {
             steps {
                 bat 'dir /a'
