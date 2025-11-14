@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "hto": "npx cucumber-js --config cucumber.js --tags \"@1245\"",
+    "hto": "npx cucumber-js --config cucumber.js --tags \"@1247\"",
     "debug": "npx playwright test -- debug",
     "post-test": "npx ts-node ./Helper/report.ts",
     "test": "npm run hto && npm run post-test",

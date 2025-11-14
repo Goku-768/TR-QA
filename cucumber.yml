@@ -1,0 +1,2 @@
+# Cucumber configuration for VS Code extension
+default: --require-module ts-node/register --require Features/Step_Defenitions/*.ts --require Features/support/hooks.ts --format @cucumber/pretty-formatter

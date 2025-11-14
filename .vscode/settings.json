@@ -1,0 +1,30 @@
+{
+    "cucumberautocomplete.steps": [
+        "Features/Step_Defenitions/*.ts"
+    ],
+    "cucumberautocomplete.syncfeatures": "Features/*.feature",
+    "cucumberautocomplete.strictGherkinCompletion": true,
+    "cucumberautocomplete.strictGherkinValidation": true,
+    "cucumberautocomplete.smartSnippets": true,
+    "cucumberautocomplete.stepsInvariants": true,
+    "cucumberautocomplete.customParameters": [
+        {
+            "parameter": "{int}",
+            "value": "\\d+"
+        },
+        {
+            "parameter": "{string}",
+            "value": "\"[^\"]*\""
+        },
+        {
+            "parameter": "{word}",
+            "value": "\\w+"
+        }
+    ],
+    "cucumber.features": [
+        "Features/*.feature"
+    ],
+    "cucumber.glue": [
+        "Features/Step_Defenitions/*.ts"
+    ]
+}
