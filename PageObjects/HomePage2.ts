@@ -73,6 +73,10 @@ export class HomePage2 extends BasePage {
 
     public readonly CSVEWDataList: Locator 
     = this.TzarFrame.locator(("div#WebControl4_WBVALERR tbody tr td:nth-child(3)"));
+
+     public readonly TRRDataList: Locator 
+    = this.TzarFrame.locator(("div#WebControl5_WBEXTERR tbody tr td:nth-child(3)"));
+    
     
     public readonly NCARWDataList : Locator 
     = this.TzarFrame.locator("div#WebControl5_WBEXTERR tbody tr td:nth-child(3)");
@@ -104,6 +108,9 @@ export class HomePage2 extends BasePage {
 
     public readonly redTagFields : Locator
     = this.page.locator("[webcontrolid='FLDGRD'] tr[style='background: rgb(190, 114, 123); color: rgb(255, 255, 255);'] td:nth-child(2)")
+
+    public readonly redTagFieldValues : Locator
+    = this.page.locator("[webcontrolid='FLDGRD'] tr[style='background: rgb(190, 114, 123); color: rgb(255, 255, 255);'] td:nth-child(3)")
     
     public readonly noteBoxFrame : FrameLocator
     = this.page.frameLocator('iframe[title="Editable area. Press F10 for toolbar."]')
@@ -175,8 +182,16 @@ export class HomePage2 extends BasePage {
      = this.page.locator("[webcontrolid='PREVNOTE'] tbody tr td:nth-child(3)")
 
     public readonly errorDescriptions : Locator 
-    = this.page.locator("[webcontrolid='RecordGrid'] tbody tr td:nth-child(7)")
+    = this.TzarFrame.locator("[webcontrolid='RecordGrid'] tbody tr td:nth-child(7)")
 
+    public readonly errorDescriptionsEMIR : Locator 
+    = this.TzarFrame.locator("[webcontrolid='RecordGrid'] tbody tr td:nth-child(6)")
+
+    public readonly tradingDateTime : Locator
+    = this.page.locator("[datafield='trTradeDateTime']")
+
+    public readonly eventDate : Locator 
+    = this.page.locator("[datafield='trEventDate']")
     
 
     getTableCells(row: Locator): Locator {
