@@ -1,0 +1,66 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'USER_NAME', defaultValue: 'mmm', description: 'Username for test')
+        string(name: 'CLIENT_ID', defaultValue: 'TIWEALTHINT', description: 'Client ID')
+        password(name: 'PASSWORD', defaultValue: '', description: 'Password')
+        string(name: 'REGIME', defaultValue: 'MIFIR', description: 'Regime')
+        choice(name: 'TEST_SUITE', choices: [
+            '@First',
+            '@Second',
+            '@Sixth',
+            '@First or @Second'
+        ], description: 'Which test tag to run?')
+        choice(name: 'PARALLELISM', choices: ['1', '2'], description: 'Number of parallel runners')
+    }
+
+    environment {
+        TEST_DATA_FILE = 'testData.json'
+    }
+
+    stages {
+        stage('Prepare Test Data') {
+            steps {
+                script {
+                    // Write user-supplied parameters to JSON file
+                    def testData = [
+                        userName: params.USER_NAME,
+                        clientID: params.CLIENT_ID,
+                        password: params.PASSWORD,
+                        regime: params.REGIME
+                    ]
+                    writeFile file: env.TEST_DATA_FILE, text: groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(testData))
+                    echo "Test data written to ${env.TEST_DATA_FILE}"
+                }
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                bat 'npm ci'
+            }
+        }
+
+        stage('Run Selected Tests') {
+            steps {
+                script {
+                    def tags = params.TEST_SUITE
+                    def parallel = params.PARALLELISM as int
+                    // Choose command based on parallelism
+                    if (parallel > 1) {
+                        bat "npx cucumber-js --config cucumber.js --tags \"${tags}\" --parallel ${parallel}"
+                    } else {
+                        bat "npx cucumber-js --config cucumber.js --tags \"${tags}\""
+                    }
+                }
+            }
+        }
+
+        stage('Post-Test Actions') {
+            steps {
+                bat "npm run post-test"
+            }
+        }
+    }
+}
