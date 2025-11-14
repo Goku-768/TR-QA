@@ -1,4 +1,4 @@
-@HTO 
+@HTO
 Feature: Homepage Table Options
 
 Background: Prerequisites

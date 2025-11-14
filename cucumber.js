@@ -1,6 +1,6 @@
 module.exports = {
   default: {
-    parallel: 2,  // Change this number to control how many scenarios run in parallel
+    parallel: 1,  // Change this number to control how many scenarios run in parallel
     paths: ["Features/*.feature"],
     requireModule : ["ts-node/register"],
     require:[
