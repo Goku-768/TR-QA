@@ -71,20 +71,158 @@ init(this.page);
 initElements(this.page);
 }
 /**
-* Closes the browser and page
+* Closes the browser and page with logout functionality
 */
 async close(): Promise<void> {
-  console.log('Closing browser and page...');
+  console.log('Starting cleanup process...');
   try {
-    if (this.page) {
-      await this.page.close().catch(err => console.error('Error closing page:', err));
+    // Step 1: Handle logout if browser and context exist
+    if (this.browser && this.context) {
+      await this.performLogout();
     }
+
+    // Step 2: Close all pages
+    if (this.context) {
+      const pages = this.context.pages();
+      console.log(`Found ${pages.length} page(s) to close`);
+      
+      for (const page of pages) {
+        try {
+          if (!page.isClosed()) {
+            await page.close();
+            console.log('Page closed successfully');
+          }
+        } catch (err) {
+          console.error('Error closing individual page:', err);
+        }
+      }
+    }
+
+    // Step 3: Close browser context
+    if (this.context) {
+      await this.context.close().catch(err => console.error('Error closing context:', err));
+    }
+
+    // Step 4: Close browser
     if (this.browser) {
       await this.browser.close().catch(err => console.error('Error closing browser:', err));
     }
-    console.log('Browser and page closed successfully');
+
+    console.log('Browser and all pages closed successfully');
   } catch (error) {
-    console.error('Failed to close browser or page:', error);
+    console.error('Failed to close browser or pages:', error);
+  }
+}
+
+/**
+* Performs logout operation before closing browser
+*/
+private async performLogout(): Promise<void> {
+  try {
+    const pages = this.context.pages();
+    console.log(`Attempting logout on ${pages.length} page(s)`);
+
+    if (pages.length === 1) {
+      // Single page - perform logout on main page
+      await this.logoutFromPage(pages[0]);
+    } else if (pages.length > 1) {
+      // Multiple pages - find and logout from the main application page
+      await this.logoutFromMultiplePages(pages);
+    }
+  } catch (error) {
+    console.error('Error during logout process:', error);
+  }
+}
+
+/**
+* Logout from a single page
+*/
+private async logoutFromPage(page: Page): Promise<void> {
+  try {
+    if (page.isClosed()) {
+      console.log('Page is already closed, skipping logout');
+      return;
+    }
+
+    // Wait for page to be ready and check if logout button exists
+    await page.waitForLoadState('domcontentloaded', { timeout: 5000 });
+    
+    const logoutButton = page.locator('#LogoutBtn');
+    const isLogoutVisible = await logoutButton.isVisible().catch(() => false);
+    
+    if (isLogoutVisible) {
+      console.log('Logout button found, clicking logout...');
+      await logoutButton.click();
+      
+      // Handle any confirmation dialog that might appear
+      await this.handleLogoutConfirmation(page);
+      
+      console.log('Logout completed successfully');
+    } else {
+      console.log('Logout button not found on this page, skipping logout');
+    }
+  } catch (error) {
+    console.error('Error during single page logout:', error);
+  }
+}
+
+/**
+* Logout from multiple pages - finds the main application page
+*/
+private async logoutFromMultiplePages(pages: Page[]): Promise<void> {
+  try {
+    for (let i = 0; i < pages.length; i++) {
+      const page = pages[i];
+      
+      if (page.isClosed()) {
+        continue;
+      }
+
+      try {
+        // Check if this page has the logout button (main application page)
+        await page.waitForLoadState('domcontentloaded', { timeout: 3000 });
+        const logoutButton = page.locator('#LogoutBtn');
+        const isLogoutVisible = await logoutButton.isVisible().catch(() => false);
+        
+        if (isLogoutVisible) {
+          console.log(`Found main application page (${i + 1}), performing logout...`);
+          await logoutButton.click();
+          
+          // Handle any confirmation dialog
+          await this.handleLogoutConfirmation(page);
+          
+          console.log('Logout completed from main application page');
+          return; // Exit after successful logout
+        }
+      } catch (error) {
+        console.log(`Page ${i + 1} doesn't appear to be the main application page`);
+      }
+    }
+    
+    console.log('No main application page found for logout');
+  } catch (error) {
+    console.error('Error during multiple pages logout:', error);
+  }
+}
+
+/**
+* Handle logout confirmation by waiting and checking page title
+*/
+private async handleLogoutConfirmation(page: Page): Promise<void> {
+  try {
+    console.log('Waiting 5 seconds for logout to complete...');
+    await page.waitForTimeout(5000);
+    
+    const pageTitle = await page.title().catch(() => '');
+    console.log(`Current page title: "${pageTitle}"`);
+    
+    if (pageTitle.toLowerCase().includes('logon')) {
+      console.log('Logout successful - redirected to logon page');
+    } else {
+      console.log('Logout may not have completed - page title does not contain "Logon"');
+    }
+  } catch (error) {
+    console.error('Error checking logout confirmation:', error);
   }
 }
 }
